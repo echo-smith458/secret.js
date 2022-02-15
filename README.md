@@ -15,7 +15,9 @@
   - [Sending Queries](#sending-queries)
   - [Broadcasting Transactions](#broadcasting-transactions)
 - [Migration from secretjs v0.17.x](#migration-from-secretjs-v017x)
-- [Full API](#full-api)
+- [API](#api)
+  - [Wallet](#wallet)
+  - [SecretNetworkClient](#secretnetworkclient)
 - [Types](#types)
 
 ## Key Features
@@ -153,10 +155,16 @@ const tx2 = await secretjs.tx.broadcast([msgSendToAliceAndBob], {
 
 TODO
 
-## Full API
+## API
+
+### Wallet
+
+TODO
+
+### SecretNetworkClient
 
 TODO
 
 ## Types
 
-TODO generate from jsdocs
+To browse all types go [here](./docs/modules.md).
