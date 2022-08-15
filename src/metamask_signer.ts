@@ -10,37 +10,18 @@ import {
   StdSignDoc,
 } from "./wallet_amino";
 
-export interface EthereumProvider {
-  request(args: {
-    method: "eth_sign";
-    params: [
-      (
-        | string
-        | [
-            {
-              type: "string";
-              name: "Secret Network Transaction";
-              value: string;
-            },
-          ]
-      ),
-      string,
-    ];
-  }): Promise<string>;
-}
-
 /**
  * MetaMaskSigner is a signer capable of signing on transactions using MetaMask.
  */
 export class MetaMaskSigner {
   private constructor(
-    public ethProvider: EthereumProvider,
+    public ethProvider: any,
     public ethAddress: string,
     public publicKey: Uint8Array,
   ) {}
 
   static async create(
-    ethProvider: EthereumProvider,
+    ethProvider: any,
     ethAddress: string,
   ): Promise<MetaMaskSigner> {
     const localStorageKey = `secretjs_${ethAddress}_pubkey`;
@@ -51,13 +32,14 @@ export class MetaMaskSigner {
       return new MetaMaskSigner(ethProvider, ethAddress, fromHex(publicKeyHex));
     }
 
-    const msgHash = sha256("blabla");
+    const msgHash = sha256("Get secret address");
 
     const sigResult: string = await ethProvider.request({
       method: "eth_sign",
       params: [ethAddress, "0x" + toHex(msgHash)],
     });
 
+    // strip leading 0x and extract recovery id
     const sig = fromHex(sigResult.slice(2, -2));
     const recoveryBit = parseInt(sigResult.slice(-2), 16) - 27;
 
@@ -97,11 +79,12 @@ export class MetaMaskSigner {
       params: [this.ethAddress, "0x" + toHex(messageHash)],
     });
 
-    const signature = fromHex(sigResult.slice(2, -2));
+    // strip leading 0x and trailing recovery id
+    const sig = fromHex(sigResult.slice(2, -2));
 
     return {
       signed: signDoc,
-      signature: encodeSecp256k1Signature(this.publicKey, signature),
+      signature: encodeSecp256k1Signature(this.publicKey, sig),
     };
   }
 }
